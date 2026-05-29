@@ -54,7 +54,7 @@ public class UserController {
         response.put("username", created.getUsername());
         response.put("email", created.getEmail());
         response.put("role", created.getRole());
-        response.put("active", created.isActive());
+        response.put("active", created.getActive());
         response.put("createdAt", Instant.now().toString());
         response.put("message", "User created successfully");
         return ResponseEntity.status(201).body(response);
@@ -69,7 +69,7 @@ public class UserController {
                     response.put("username", u.getUsername());
                     response.put("email", u.getEmail());
                     response.put("role", u.getRole());
-                    response.put("active", u.isActive());
+                    response.put("active", u.getActive());
                     response.put("updatedAt", Instant.now().toString());
                     response.put("message", "User updated successfully");
                     return ResponseEntity.ok((Object) response);
@@ -102,7 +102,7 @@ public class UserController {
         map.put("username", user.getUsername());
         map.put("email", user.getEmail());
         map.put("role", user.getRole());
-        map.put("active", user.isActive());
+        map.put("active", user.getActive());
         map.put("createdAt", user.getCreatedAt() != null ? user.getCreatedAt().toString() : null);
         return map;
     }
@@ -113,7 +113,7 @@ public class UserController {
         map.put("username", user.getUsername());
         map.put("email", user.getEmail());
         map.put("role", user.getRole());
-        map.put("active", user.isActive());
+        map.put("active", user.getActive());
 
         Map<String, Object> profile = new LinkedHashMap<>();
         profile.put("firstName", "User");

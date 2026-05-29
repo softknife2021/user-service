@@ -22,7 +22,12 @@ public class User {
     @Size(min = 6, message = "password must be at least 6 chars")
     private String password;
     private String role;
-    private boolean active;
+    // release-repo #265 / user-service#2 — Boolean (not primitive boolean) so an
+    // omitted `active` on PUT deserializes to null and is distinguishable from an
+    // explicit false. update() preserves it when null instead of resetting to
+    // false. A primitive boolean defaulted omitted fields to false → silent
+    // deactivation on any PUT that didn't resend `active`.
+    private Boolean active;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

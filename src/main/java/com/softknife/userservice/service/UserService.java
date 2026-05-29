@@ -60,7 +60,11 @@ public class UserService {
         if (updated.getUsername() != null) existing.setUsername(updated.getUsername());
         if (updated.getEmail() != null) existing.setEmail(updated.getEmail());
         if (updated.getRole() != null) existing.setRole(updated.getRole());
-        existing.setActive(updated.isActive());
+        // release-repo #265 / user-service#2 — only touch `active` when the
+        // client actually sent it. Previously this set it unconditionally from a
+        // primitive boolean, so any PUT omitting `active` silently deactivated
+        // the user.
+        if (updated.getActive() != null) existing.setActive(updated.getActive());
         existing.setUpdatedAt(LocalDateTime.now());
 
         return Optional.of(existing);
