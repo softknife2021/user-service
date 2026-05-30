@@ -2,6 +2,7 @@ package com.softknife.userservice.model;
 
 import javax.validation.constraints.Email;
 import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
 import lombok.*;
 import java.time.LocalDateTime;
@@ -21,6 +22,10 @@ public class User {
     @NotBlank(message = "password is required")
     @Size(min = 6, message = "password must be at least 6 chars")
     private String password;
+    // release-repo #277 — reject arbitrary role strings (privilege-escalation
+    // vector). @Pattern allows null (create defaults to USER); a non-null role
+    // must be one of the allowed values.
+    @Pattern(regexp = "USER|ADMIN", message = "role must be one of: USER, ADMIN")
     private String role;
     // release-repo #265 / user-service#2 — Boolean (not primitive boolean) so an
     // omitted `active` on PUT deserializes to null and is distinguishable from an
