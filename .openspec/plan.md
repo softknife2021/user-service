@@ -42,3 +42,10 @@ type: api
 verify: sec_input
 acceptance: POST /api/users with SQLi-pattern username/email is rejected with 400
   (Bean Validation). Proven green on the live build.
+
+### REQ-SEC-BASELINE
+title: Baseline security scan finds no HIGH/CRITICAL
+type: security
+verify: sec_baseline
+acceptance: a ZAP baseline scan of the build, gated at maxCritical:0 / maxHigh:0,
+  returns verdict PASS.
