@@ -49,3 +49,11 @@ type: security
 verify: sec_baseline
 acceptance: a ZAP baseline scan of the build, gated at maxCritical:0 / maxHigh:0,
   returns verdict PASS.
+
+### REQ-PERF-LIST
+title: GET /api/users under load — p95 < 500ms, 0% errors
+type: performance
+verify: perf_list
+p95_ms: 500
+max_error_rate: 0
+acceptance: a quick load test of GET /api/users holds p95 < 500ms with 0% errors.
