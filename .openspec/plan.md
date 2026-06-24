@@ -20,3 +20,11 @@ type: api
 verify: api_crud
 acceptance: POST creates (201, returns id); GET returns it (200); PUT updates (200);
   DELETE removes it (200/204); GET on the deleted id returns 404.
+
+### REQ-API-DUPEMAIL
+title: Reject a second user with a duplicate email (409)
+type: api
+verify: api_dupemail
+dup_status: 409
+acceptance: creating a user, then POSTing another user with the same email returns
+  409 Conflict. CAUGHT today — the build accepts the duplicate with 201.
