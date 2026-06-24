@@ -28,3 +28,10 @@ verify: api_dupemail
 dup_status: 409
 acceptance: creating a user, then POSTing another user with the same email returns
   409 Conflict. CAUGHT today — the build accepts the duplicate with 201.
+
+### REQ-AUTH-USERS
+title: Authentication required on /api/users (401/403 when anonymous)
+type: api
+verify: auth_required
+endpoint: /api/users
+acceptance: GET /api/users without a bearer token returns 401 or 403.
