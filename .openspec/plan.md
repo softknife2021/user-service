@@ -35,3 +35,10 @@ type: api
 verify: auth_required
 endpoint: /api/users
 acceptance: GET /api/users without a bearer token returns 401 or 403.
+
+### REQ-SEC-INPUT
+title: Reject SQL-injection-pattern input on user creation (400)
+type: api
+verify: sec_input
+acceptance: POST /api/users with SQLi-pattern username/email is rejected with 400
+  (Bean Validation). Proven green on the live build.
