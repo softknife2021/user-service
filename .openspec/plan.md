@@ -1,0 +1,22 @@
+# user-service — OpenSpec → SoftKnife Conformance Plan
+
+Tagged requirements for `user-service`. `/speckit.verify` (`.openspec/speckit_verify.py`)
+turns each `REQ-ID` into a live SoftKnife scenario, runs it against the build, and
+reports 🟢 PROVEN / 🔴 CAUGHT. One requirement is added per commit — see the
+constitution (§2). Companion to user-service#16, release-repo #461/#462.
+
+## Config
+base_url: http://user-service:8089
+project: 2
+environment: 1
+app_tag: user-service
+credential_tag: admin
+
+## Requirements
+
+### REQ-API-CRUD
+title: CRUD happy path (create -> get -> update -> delete -> 404)
+type: api
+verify: api_crud
+acceptance: POST creates (201, returns id); GET returns it (200); PUT updates (200);
+  DELETE removes it (200/204); GET on the deleted id returns 404.
