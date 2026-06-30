@@ -40,6 +40,9 @@ public class User {
     // false. A primitive boolean defaulted omitted fields to false → silent
     // deactivation on any PUT that didn't resend `active`.
     private Boolean active;
+    // user-service expansion — additive contract change for the maintenance measurement.
+    @Schema(description = "Contact phone number (E.164)", example = "+1-555-0100")
+    private String phone;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

@@ -55,9 +55,42 @@ public class UserController {
         response.put("email", created.getEmail());
         response.put("role", created.getRole());
         response.put("active", created.getActive());
+        response.put("phone", created.getPhone());
         response.put("createdAt", Instant.now().toString());
         response.put("message", "User created successfully");
         return ResponseEntity.status(201).body(response);
+    }
+
+    // --- expansion: new endpoints (additive contract growth for the maintenance measurement) ---
+    @GetMapping("/search")
+    public ResponseEntity<?> searchUsers(@RequestParam(required = false) String email,
+                                         @RequestParam(required = false) String role) {
+        List<Map<String, Object>> data = userService.findAll().stream()
+                .filter(u -> email == null || (u.getEmail() != null && u.getEmail().toLowerCase().contains(email.toLowerCase())))
+                .filter(u -> role == null || role.equalsIgnoreCase(u.getRole()))
+                .map(this::toListResponse)
+                .collect(Collectors.toList());
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("data", data);
+        response.put("total", data.size());
+        return ResponseEntity.ok(response);
+    }
+
+    @PatchMapping("/{id}/deactivate")
+    public ResponseEntity<?> deactivateUser(@PathVariable Long id) {
+        return userService.findById(id)
+                .map(u -> {
+                    u.setActive(false);
+                    Map<String, Object> response = new LinkedHashMap<>();
+                    response.put("id", u.getId());
+                    response.put("active", false);
+                    response.put("message", "User deactivated successfully");
+                    return ResponseEntity.ok((Object) response);
+                })
+                .orElse(ResponseEntity.status(404).body(Map.of(
+                        "error", "NOT_FOUND",
+                        "message", "User with id " + id + " not found"
+                )));
     }
 
     @PutMapping("/{id}")
@@ -70,6 +103,7 @@ public class UserController {
                     response.put("email", u.getEmail());
                     response.put("role", u.getRole());
                     response.put("active", u.getActive());
+                    response.put("phone", u.getPhone());
                     response.put("updatedAt", Instant.now().toString());
                     response.put("message", "User updated successfully");
                     return ResponseEntity.ok((Object) response);
@@ -103,6 +137,7 @@ public class UserController {
         map.put("email", user.getEmail());
         map.put("role", user.getRole());
         map.put("active", user.getActive());
+        map.put("phone", user.getPhone());
         map.put("createdAt", user.getCreatedAt() != null ? user.getCreatedAt().toString() : null);
         return map;
     }
@@ -114,6 +149,7 @@ public class UserController {
         map.put("email", user.getEmail());
         map.put("role", user.getRole());
         map.put("active", user.getActive());
+        map.put("phone", user.getPhone());
 
         Map<String, Object> profile = new LinkedHashMap<>();
         profile.put("firstName", "User");
