@@ -47,6 +47,22 @@ public class ErrorSimulatorController {
         return ResponseEntity.ok(Map.of("status", "slow_query_logged"));
     }
 
+    /**
+     * Real, tunable latency for load testing. Defaults give a ~50ms median with a
+     * 10% chance of a +450ms tail — so p50 looks healthy while p95/p99 blow an SLO.
+     * Query params: ms (base), jitter, tailPct (0-100), tailMs.
+     * Examples: /latency (default) · /latency?ms=200 · /latency?ms=20&tailPct=25&tailMs=800
+     */
+    @GetMapping("/latency")
+    public ResponseEntity<?> latency(
+            @RequestParam(name = "ms", defaultValue = "50") long ms,
+            @RequestParam(name = "jitter", defaultValue = "20") long jitter,
+            @RequestParam(name = "tailPct", defaultValue = "10") int tailPct,
+            @RequestParam(name = "tailMs", defaultValue = "450") long tailMs) {
+        long served = errorService.simulateLatency(ms, jitter, tailPct, tailMs);
+        return ResponseEntity.ok(Map.of("status", "ok", "servedMs", served));
+    }
+
     @GetMapping("/connection-pool")
     public ResponseEntity<?> connectionPool() {
         errorService.simulateConnectionExhaustion();

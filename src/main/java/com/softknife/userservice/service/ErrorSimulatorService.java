@@ -51,6 +51,35 @@ public class ErrorSimulatorService {
     }
 
     /**
+     * Sleeps for a real, tunable duration so load tests have something to measure.
+     * baseMs is always incurred; up to jitterMs of uniform noise is added; and with
+     * tailPercent probability an extra tailMs is added — producing a low median but a
+     * heavy p95/p99 tail (the classic latency regression a smoke test misses and a
+     * load test catches). All bounds are clamped so a demo can never hang the service.
+     */
+    public long simulateLatency(long baseMs, long jitterMs, int tailPercent, long tailMs) {
+        long base = Math.max(0, Math.min(baseMs, 10_000));
+        long jitter = Math.max(0, Math.min(jitterMs, 10_000));
+        long tail = Math.max(0, Math.min(tailMs, 20_000));
+        int pct = Math.max(0, Math.min(tailPercent, 100));
+
+        long delay = base + (jitter > 0 ? java.util.concurrent.ThreadLocalRandom.current().nextLong(jitter + 1) : 0);
+        boolean tailHit = pct > 0 && java.util.concurrent.ThreadLocalRandom.current().nextInt(100) < pct;
+        if (tailHit) {
+            delay += tail;
+        }
+        try {
+            Thread.sleep(delay);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        if (tailHit) {
+            log.warn("Latency endpoint served a TAIL request: {}ms (base {} + tail {})", delay, base, tail);
+        }
+        return delay;
+    }
+
+    /**
      * Logs connection pool exhaustion — simulates resource leak.
      */
     public void simulateConnectionExhaustion() {
